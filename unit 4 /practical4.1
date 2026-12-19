@@ -1,0 +1,90 @@
+
+import re
+from collections import Counter
+from datetime import datetime
+
+# 1. Generate sample server.log using write mode (w)
+with open("server.log", "w") as file:
+    logs = [
+        "2026-12-19 09:00:01 INFO Server started successfully",
+        "2026-12-19 09:01:02 INFO User login successful",
+        "2026-12-19 09:02:03 WARNING High memory usage detected",
+        "2026-12-19 09:03:04 ERROR Database connection failed",
+        "2026-12-19 09:04:05 INFO Request processed successfully",
+        "2026-12-19 09:05:06 INFO Server running normally",
+        "2026-12-19 09:06:07 WARNING CPU usage is high",
+        "2026-12-19 09:07:08 ERROR File not found",
+        "2026-12-19 09:08:09 INFO User logout successful",
+        "2026-12-19 09:09:10 INFO Database connected",
+        "2026-12-19 09:10:11 WARNING Disk space running low",
+        "2026-12-19 09:11:12 ERROR Network connection failed",
+        "2026-12-19 09:12:13 INFO Backup completed successfully",
+        "2026-12-19 09:13:14 INFO Server running normally",
+        "2026-12-19 09:14:15 WARNING Memory usage is high",
+        "2026-12-19 09:15:16 ERROR Authentication failed",
+        "2026-12-19 09:16:17 INFO User login successful",
+        "2026-12-19 09:17:18 INFO Request processed successfully",
+        "2026-12-19 09:18:19 WARNING Server response delayed",
+        "2026-12-19 09:19:20 ERROR Database connection failed"
+    ]
+
+    file.write("\n".join(logs))
+
+# 2. Read and analyze server.log using read mode (r)
+with open("server.log", "r") as file:
+    content = file.read()
+
+lines = content.splitlines()
+
+total_lines = len(lines)
+total_words = len(content.split())
+total_characters = len(content)
+
+# 3. Count severity levels
+severity_count = {
+    "INFO": 0,
+    "WARNING": 0,
+    "ERROR": 0
+}
+
+for line in lines:
+    for severity in severity_count:
+        if re.search(r"\b" + severity + r"\b", line):
+            severity_count[severity] += 1
+
+# 4. Find top 5 most frequent words
+words = re.findall(r"\b[a-zA-Z]+\b", content.lower())
+
+# Remove timestamps and severity levels
+stop_words = {"info", "warning", "error"}
+filtered_words = [
+    word for word in words if word not in stop_words
+]
+
+top_words = Counter(filtered_words).most_common(5)
+
+# 5. Generate formatted report using write mode (w)
+with open("report.txt", "w") as report:
+    report.write("===== SERVER LOG ANALYSIS REPORT =====\n\n")
+    report.write(f"Total Lines      : {total_lines}\n")
+    report.write(f"Total Words      : {total_words}\n")
+    report.write(f"Total Characters : {total_characters}\n\n")
+
+    report.write("Severity Statistics:\n")
+    for level, count in severity_count.items():
+        report.write(f"{level}: {count}\n")
+
+    report.write("\nTop 5 Most Frequent Words:\n")
+    for word, count in top_words:
+        report.write(f"{word}: {count}\n")
+
+    report.write("\n===== END OF REPORT =====\n")
+
+# 6. Append execution timestamp using append mode (a)
+with open("audit.txt", "a") as audit:
+    audit.write(
+        f"Analysis executed at: {datetime.now()}\n"
+    )
+
+print("Log analysis completed successfully!")
+print("Check server.log, report.txt and audit.txt")
