@@ -1,0 +1,256 @@
+
+# UNIVERSITY EMPLOYEE & PAYROLL SYSTEM
+# Topics: Inheritance, Method Overriding & Polymorphism
+
+
+# ==========================================
+# BASE CLASS
+# ==========================================
+
+class Employee:
+
+    def __init__(self, emp_id, name, department, base_salary):
+
+        self.emp_id = emp_id
+        self.name = name
+        self.department = department
+        self.base_salary = base_salary
+
+    def calculate_salary(self):
+        return self.base_salary
+
+    def display_details(self):
+
+        print("Employee ID:", self.emp_id)
+        print("Name:", self.name)
+        print("Department:", self.department)
+
+
+# ==========================================
+# SUBCLASS 1: FULL-TIME EMPLOYEE
+# ==========================================
+
+class FullTimeEmployee(Employee):
+
+    def __init__(
+        self, emp_id, name, department,
+        base_salary, hra, da, bonus
+    ):
+
+        super().__init__(
+            emp_id, name, department, base_salary
+        )
+
+        self.hra = hra
+        self.da = da
+        self.bonus = bonus
+
+    # Method overriding
+    def calculate_salary(self):
+
+        salary = (
+            self.base_salary
+            + self.hra
+            + self.da
+            + self.bonus
+        )
+
+        return salary
+
+    def display_details(self):
+
+        super().display_details()
+
+        print("Employee Type: Full-Time")
+        print("Basic Salary:", self.base_salary)
+        print("HRA:", self.hra)
+        print("DA:", self.da)
+        print("Bonus:", self.bonus)
+
+
+# ==========================================
+# SUBCLASS 2: PART-TIME EMPLOYEE
+# ==========================================
+
+class PartTimeEmployee(Employee):
+
+    def __init__(
+        self, emp_id, name, department,
+        hourly_rate, hours_worked
+    ):
+
+        super().__init__(
+            emp_id, name, department, 0
+        )
+
+        self.hourly_rate = hourly_rate
+        self.hours_worked = hours_worked
+
+    # Method overriding
+    def calculate_salary(self):
+
+        return self.hourly_rate * self.hours_worked
+
+    def display_details(self):
+
+        super().display_details()
+
+        print("Employee Type: Part-Time")
+        print("Hourly Rate:", self.hourly_rate)
+        print("Hours Worked:", self.hours_worked)
+
+
+# ==========================================
+# SUBCLASS 3: INTERN
+# ==========================================
+
+class Intern(Employee):
+
+    def __init__(
+        self, emp_id, name, department,
+        stipend, attendance_factor
+    ):
+
+        super().__init__(
+            emp_id, name, department, 0
+        )
+
+        self.stipend = stipend
+        self.attendance_factor = attendance_factor
+
+    # Method overriding
+    def calculate_salary(self):
+
+        return self.stipend * self.attendance_factor
+
+    def display_details(self):
+
+        super().display_details()
+
+        print("Employee Type: Intern")
+        print("Fixed Stipend:", self.stipend)
+        print("Attendance Factor:", self.attendance_factor)
+
+
+# ==========================================
+# MAIN PAYROLL APPLICATION
+# ==========================================
+
+# Mixed employee objects stored in one list
+
+employees = [
+
+    FullTimeEmployee(
+        101, "Rahul", "Computer Science",
+        40000, 8000, 4000, 5000
+    ),
+
+    FullTimeEmployee(
+        102, "Priya", "Mathematics",
+        35000, 7000, 3500, 3000
+    ),
+
+    PartTimeEmployee(
+        103, "Amit", "Physics",
+        500, 40
+    ),
+
+    PartTimeEmployee(
+        104, "Neha", "Chemistry",
+        400, 35
+    ),
+
+    Intern(
+        105, "Rohit", "Computer Science",
+        12000, 0.90
+    ),
+
+    Intern(
+        106, "Sneha", "Administration",
+        10000, 0.80
+    )
+]
+
+
+# ==========================================
+# POLYMORPHIC MONTHLY PAYROLL REPORT
+# ==========================================
+
+def generate_payroll_report(employee_list):
+
+    total_expenditure = 0
+
+    print("\n")
+    print("=" * 75)
+    print("             UNIVERSITY MONTHLY PAYROLL REPORT")
+    print("=" * 75)
+
+    print(
+        f"{'ID':<8}{'NAME':<15}{'DEPARTMENT':<20}"
+        f"{'TYPE':<15}{'SALARY':>12}"
+    )
+
+    print("-" * 75)
+
+    # Polymorphism:
+    # Same calculate_salary() call behaves differently
+    # depending on the employee object.
+
+    for employee in employee_list:
+
+        salary = employee.calculate_salary()
+
+        if isinstance(employee, FullTimeEmployee):
+            emp_type = "Full-Time"
+
+        elif isinstance(employee, PartTimeEmployee):
+            emp_type = "Part-Time"
+
+        else:
+            emp_type = "Intern"
+
+        print(
+            f"{employee.emp_id:<8}"
+            f"{employee.name:<15}"
+            f"{employee.department:<20}"
+            f"{emp_type:<15}"
+            f"{salary:>12.2f}"
+        )
+
+        total_expenditure += salary
+
+    print("-" * 75)
+
+    print(
+        f"{'TOTAL MONTHLY EXPENDITURE:':<58}"
+        f"Rs. {total_expenditure:.2f}"
+    )
+
+    print("=" * 75)
+
+
+# ==========================================
+# MAIN PROGRAM
+# ==========================================
+
+print("\nWELCOME TO UNIVERSITY EMPLOYEE & PAYROLL SYSTEM")
+
+generate_payroll_report(employees)
+
+
+# Display individual employee details
+
+print("\n========== EMPLOYEE DETAILS ==========")
+
+for employee in employees:
+
+    print("\n-----------------------------")
+
+    employee.display_details()
+
+    print(
+        "Calculated Monthly Salary: Rs.",
+        round(employee.calculate_salary(), 2)
+    )
+
+print("\nPayroll generated successfully!")
